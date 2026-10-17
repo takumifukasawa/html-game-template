@@ -8,7 +8,7 @@ export type ThreeAppOptions = {
     ratio: number;
     /** Max play-field aspect ratio (width / height); wider viewports are letterboxed. 0 = no cap. See core/viewport.ts. */
     maxAspect?: number;
-    /** Default true. */
+    /** Canvas MSAA. Default true. Pass false when rendering through EffectComposer (bloom etc.): the scene goes into a render target, so canvas MSAA only smooths the final full-screen quad and wastes GPU time. */
     antialias?: boolean;
     /** Extra WebGLRenderer parameters (canvas / antialias are set by ThreeApp). */
     renderer?: Omit<THREE.WebGLRendererParameters, "canvas" | "antialias">;
