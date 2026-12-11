@@ -66,8 +66,8 @@ cd ../my-game && npm run dev
 
 ```
 src/main.ts                 エントリ（canvas 生成 → App）。触らない
-src/scripts/core/           テンプレート共通実装（viewport, LocalStore, configOverride, ... / phaser, three, babylon の各 *App）
-src/scripts/utilities/      汎用ユーティリティ（logger, TimeAccumulator, FingerTapIndicator, babylon/）
+src/scripts/core/           テンプレート共通実装（viewport, localStore, configOverride, ... / phaser, three, babylon の各 *App）
+src/scripts/utilities/      汎用ユーティリティ（logger, timeAccumulator, fingerTapIndicator, babylon/）
 src/scripts/app/            ゲーム本体（App / GameConfig / DemoProfile ...）← ここを書く
 tools/capture/              実プレイ録画（capture-video.cjs 汎用 / autopilot.cjs ゲーム固有、スターター付属）
 tools/template/             テンプレート同期スクリプト / engine.sh / starters（エンジン別サンプル）
