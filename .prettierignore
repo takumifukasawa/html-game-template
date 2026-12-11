@@ -1,0 +1,14 @@
+# AGENTS.md で編集禁止のファイル（format でも書き換えない）
+src/main.ts
+src/scripts/utilities/
+AGENTS.md
+tsconfig.engine.json
+
+# 生成物・ロックファイル
+dist/
+dist-ssr/
+store-assets/
+package-lock.json
+
+# Markdown は対象外（日本語の表がパディングされて差分が荒れる）
+*.md

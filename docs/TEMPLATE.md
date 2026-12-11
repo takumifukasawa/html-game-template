@@ -13,7 +13,7 @@
 
 | 区分 | 主なパス | 取り込み（template → game） | 書き戻し（game → template） |
 |---|---|---|---|
-| **template** | `src/main.ts`, `src/scripts/core/`, `src/scripts/utilities/`, `tools/capture/capture-video.cjs`, `tools/template/`, `AGENTS.md`, `CLAUDE.md`, `docs/TEMPLATE.md`, `docs/knowledge/` | merge される | この領域**だけ**を触ったコミットを自動で送れる |
+| **template** | `src/main.ts`, `src/scripts/core/`, `src/scripts/utilities/`, `tools/capture/capture-video.cjs`, `tools/template/`, `AGENTS.md`, `CLAUDE.md`, `docs/TEMPLATE.md`, `docs/knowledge/`, `.prettierrc.json`, `.prettierignore` | merge される | この領域**だけ**を触ったコミットを自動で送れる |
 | **shared** | `package.json`, `package-lock.json`, `index.html`, `vite.config.ts`, `tsconfig.json`, `.gitignore` | 3-way merge（衝突は手で解決） | 自動では送らない（手で cherry-pick） |
 | **game**（それ以外） | `src/scripts/app/`, `tools/capture/autopilot.cjs`, `tsconfig.engine.json`, `docs/GAME.md`, `docs/AGENTS_NOTES.md`, `public/`, `README.md` | テンプレート側の変更は**捨てる** | 送らない |
 
@@ -120,6 +120,7 @@ npm run template:pull
 - テンプレート領域を触るコミットに、ゲーム領域の変更を混ぜない。
 - テンプレート側の `src/scripts/app/` はエンジンなしのプレースホルダのまま。エンジン別サンプルは `tools/template/starters/<engine>/` で育てる（適用済みのゲームの app には伝わらない）。共通化したいものは `src/scripts/core/` へ。
 - テンプレート側で `src/scripts/core/<engine>/` や starters を触るときは `npm run engine -- all` で全エンジンを入れて typecheck する。コミット前に `npm run engine -- none` に戻し、package.json にエンジンを残さない。
+- コードの整形は Prettier（`.prettierrc.json`）。`npm run format` で整形、`npm run format:check` で確認する。`.prettierignore` で AGENTS.md の編集禁止ファイル（`src/main.ts`, `src/scripts/utilities/` など）と Markdown を対象から外している。
 - ゲームごとの名前・色・数値は `src/scripts/app/GameConfig.ts` と `index.html`（title, font）に寄せ、core には入れない。
 - `LocalStore` の名前空間（`GameConfig.save.namespace`）はゲームごとに変える。
 - 新しいゲームでテンプレート領域のパスを増減したら `tools/template/paths.txt` も更新し、そのコミットをテンプレートへ戻す。
