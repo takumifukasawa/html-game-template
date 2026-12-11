@@ -1,5 +1,5 @@
 import { Axis } from "@babylonjs/core";
-import type { ExtendedRagdollBoneProperties } from "./RagdollConfigTypes.ts";
+import type { ExtendedRagdollBoneProperties } from "./ragdollConfigTypes.ts";
 
 // mixamo用のラグドール設定
 export const mixamoRagdollConfig: ExtendedRagdollBoneProperties[] = [

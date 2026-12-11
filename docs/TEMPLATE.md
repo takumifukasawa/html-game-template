@@ -19,20 +19,21 @@
 
 ### ディレクトリの役割
 
-- `src/main.ts` … エントリ。canvas を生成して `App` に渡す。触らない。
+- `src/main.ts` … エントリ。canvas を生成して `App.ts` の `createApp` に渡し、リサイズのたびに `setAppSize` を呼ぶ。触らない。
 - `src/scripts/core/` … テンプレートが育てる共通実装。エージェント（Claude Code, Codex など）が編集してよい領域。
     - `viewport.ts` … 縦長レターボックスの計算（`playSize`）と canvas のタップ遅延対策。3つの *App が共有
-    - `phaser/PhaserApp.ts` … 既存 canvas への Phaser 起動、DPI、レターボックス、リサイズ、開発用グローバル `window.__game`
-    - `three/ThreeApp.ts` … 同じく three.js（WebGLRenderer、pixel ratio、リサイズ、アニメーションループ）
-    - `babylon/BabylonApp.ts` … 同じく Babylon.js（Engine、hardware scaling、リサイズ、レンダーループ）
+    - `phaser/phaserApp.ts` … 既存 canvas への Phaser 起動、DPI、レターボックス、リサイズ、開発用グローバル `window.__game`
+    - `three/threeApp.ts` … 同じく three.js（WebGLRenderer、pixel ratio、リサイズ、アニメーションループ）
+    - `babylon/babylonApp.ts` … 同じく Babylon.js（Engine、hardware scaling、リサイズ、レンダーループ）
+    - `resizeListeners.ts` … three / babylon の *App が持つリサイズリスナー（`addResizeListener`）
     - `<engine>/` は選択中のエンジン分だけ typecheck される（`tsconfig.engine.json`）
-    - `LocalStore.ts` … 名前空間つき localStorage（Safari プライベートモード等で例外を吸収）
+    - `localStore.ts` … 名前空間つき localStorage（Safari プライベートモード等で例外を吸収）
     - `configOverride.ts` … `applyOverrides` / `DeepPartial`（`?demo=1` プロファイルの土台）
     - `query.ts` … URL クエリ（`hasQueryFlag("demo")` など）
     - `globalTap.ts` … canvas 外（レターボックスの黒帯）のタップ拾い
     - `fonts.ts` … Web フォント読込待ち
-    - `debug/TuningPanel.ts` … 開発用の調整パネル（Tweakpane）。下の「調整パネル」
-- `src/scripts/utilities/` … 汎用ユーティリティ（logger, TimeAccumulator, FingerTapIndicator, babylon/ …）。AGENTS.md によりエージェント編集禁止。
+    - `debug/tuningPanel.ts` … 開発用の調整パネル（Tweakpane）。下の「調整パネル」
+- `src/scripts/utilities/` … 汎用ユーティリティ（logger, timeAccumulator, fingerTapIndicator, babylon/ …）。AGENTS.md によりエージェント編集禁止。
 - `src/scripts/app/` … **ゲーム本体**。テンプレートにはエンジンなしのプレースホルダだけが入っている。`npm run engine -- <engine>` でそのエンジンのスターター（`tools/template/starters/<engine>/`）に置き換わる。ゲームごとに書き換える。
 - `tools/capture/` … 実プレイ録画ツール。`capture-video.cjs` は汎用、`autopilot.cjs` はゲームごとの自動操作フック（スターターに付属。ゲーム領域）。
 - `tools/tuning/` … 調整パネルの保存を受ける Vite プラグイン（`vite.config.ts` で登録）。
@@ -79,7 +80,7 @@ npm run engine -- all               # テンプレート保守用: 全エンジ�
 3. package.json の `config.engine` に記録する。
 4. スターターを置く。`src/scripts/app/` がまだ手つかず（プレースホルダか、どれかのスターターと同一）なら自動で `tools/template/starters/<engine>/` の内容（`src/scripts/app/` と `tools/capture/autopilot.cjs`）に置き換える。自分のコードが入っていれば触らない。置き換えたいときは `--starter`（上書きなので注意）。
 
-スターターはどれも「箱（ボール）が落ちる。タップで跳ねる」だけの最小構成で、`PhaserApp` / `ThreeApp` / `BabylonApp` の使い方、非同期の物理初期化（Rapier / Havok）、`GameConfig` と `?demo=1`、capture 用の `window.__game` を示す。
+スターターはどれも「箱（ボール）が落ちる。タップで跳ねる」だけの最小構成で、`createPhaserApp` / `createThreeApp` / `createBabylonApp` の使い方、非同期の物理初期化（Rapier / Havok）、`GameConfig` と `?demo=1`、capture 用の `window.__game` を示す。
 
 `tsconfig.engine.json` はゲーム領域（テンプレートから流れてこない）。`npm run template:pull` で `engine.sh` が更新されたら、同じエンジンで `npm run engine -- <engine>` を再実行して生成し直す（pull.sh が案内を出す）。
 
@@ -92,7 +93,7 @@ npm run engine -- all               # テンプレート保守用: 全エンジ�
 - 「Save」で変えた値だけを `GameConfig.ts` に書き戻す（コメント・型は残る。リロードしない）。「Save & reload」「Discard (reload)」「Copy unsaved as JSON」もある。
 - 本番ビルドには入らない（`import.meta.env.DEV` で囲んだ動的 import からだけ読む）。
 - 起動時にしか効かない値（描画解像度など）は `reloadOn` に渡す。その値を変えると、未保存の変更を保存してからリロードする。URL クエリで上書きしている値は、起動時に設定オブジェクトへ反映しておくと、パネルに実際の値が出る。
-- ゲームへの組み込みは `App.ts` で `mountTuningPanel({config, file, hints, include, onChange})` を呼ぶ。書き込めるファイルは `vite.config.ts` の `tuningPlugin({files})` に登録したものだけ。選択肢を出したい文字列は `hints` に `{options: {...}}` を渡す。
+- ゲームへの組み込みは `App.ts` の `createApp` で `mountTuningPanel({config, file, hints, include, onChange})` を呼ぶ。書き込めるファイルは `vite.config.ts` の `tuningPlugin({files})` に登録したものだけ。選択肢を出したい文字列は `hints` に `{options: {...}}` を渡す。
 
 ## テンプレートの更新を取り込む（template → game）
 
@@ -122,5 +123,5 @@ npm run template:pull
 - テンプレート側で `src/scripts/core/<engine>/` や starters を触るときは `npm run engine -- all` で全エンジンを入れて typecheck する。コミット前に `npm run engine -- none` に戻し、package.json にエンジンを残さない。
 - コードの整形は Prettier（`.prettierrc.json`）。`npm run format` で整形、`npm run format:check` で確認する。`.prettierignore` で AGENTS.md の編集禁止ファイル（`src/main.ts`, `src/scripts/utilities/` など）と Markdown を対象から外している。
 - ゲームごとの名前・色・数値は `src/scripts/app/GameConfig.ts` と `index.html`（title, font）に寄せ、core には入れない。
-- `LocalStore` の名前空間（`GameConfig.save.namespace`）はゲームごとに変える。
+- `createLocalStore` に渡す名前空間（`GameConfig.save.namespace`）はゲームごとに変える。
 - 新しいゲームでテンプレート領域のパスを増減したら `tools/template/paths.txt` も更新し、そのコミットをテンプレートへ戻す。

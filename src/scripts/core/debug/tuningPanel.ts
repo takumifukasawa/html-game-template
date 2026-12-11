@@ -10,7 +10,7 @@ import {Pane} from "tweakpane";
  * this file nor Tweakpane reaches the production bundle:
  *
  *   if (import.meta.env.DEV && hasQueryFlag("debug")) {
- *       void import("@/src/scripts/core/debug/TuningPanel.ts").then((m) => m.mountTuningPanel({...}));
+ *       void import("@/src/scripts/core/debug/tuningPanel.ts").then((m) => m.mountTuningPanel({...}));
  *   }
  *
  * Every number / string / boolean leaf becomes a control; objects and arrays

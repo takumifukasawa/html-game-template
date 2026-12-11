@@ -5,18 +5,18 @@
  * Both functions are serialised by Playwright and run IN THE BROWSER, so they
  * must be self-contained: no Node APIs, no references to anything outside
  * their own body. They talk to the game through the dev global the starter
- * App sets (window.__game) and its public members.
+ * App sets (window.__game = {app, tap}).
  */
 module.exports = {
     // True once physics is initialised.
-    isReady: () => !!(window.__game && window.__game.ready),
+    isReady: () => !!(window.__game && window.__game.app.ready),
 
     // Drive the sample: tap on a fixed cadence. skill only changes the cadence.
     start: ({skill}) => {
         const cd = {pro: 450, normal: 700, noob: 1100}[skill] || 700;
         window.__ap = setInterval(() => {
             const g = window.__game;
-            if (g && g.ready) g.onTap();
+            if (g && g.app.ready) g.tap();
         }, cd);
     },
 };

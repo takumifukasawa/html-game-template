@@ -1,6 +1,6 @@
 /**
  * Viewport helpers shared by the engine bootstrappers
- * (core/phaser/PhaserApp, core/three/ThreeApp, core/babylon/BabylonApp).
+ * (core/phaser/phaserApp, core/three/threeApp, core/babylon/babylonApp).
  */
 
 /**

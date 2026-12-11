@@ -5,13 +5,13 @@
  * Both functions are serialised by Playwright and run IN THE BROWSER, so they
  * must be self-contained: no Node APIs, no references to anything outside
  * their own body. They talk to the game through the dev global set by
- * PhaserApp (window.__game) and the scene's public members.
+ * MainScene (window.__scene = {state, tap}; rebuilt on every scene restart).
  */
 module.exports = {
     // True once the first scene is playable.
     isReady: () => {
-        const s = window.__game && window.__game.scene && window.__game.scene.scenes[0];
-        return !!(s && s.sys && s.sys.isActive() && s.ball && s.ball.body);
+        const m = window.__scene;
+        return !!(m && m.state.scene.sys.isActive() && m.state.ball.body);
     },
 
     // Drive the sample: hop whenever the ball drops below a line while falling.
@@ -24,20 +24,21 @@ module.exports = {
         }[skill] || {line: 0.6, cd: 180};
         let lastTap = 0;
         window.__ap = setInterval(() => {
-            const s = window.__game && window.__game.scene && window.__game.scene.scenes[0];
-            if (!s || !s.ball || !s.ball.body) return;
+            const m = window.__scene;
+            const s = m && m.state;
+            if (!s || !s.ball.body) return;
             const now = performance.now();
-            if (s.state !== "playing") {
-                // ready -> start, gameover -> retry (onTap enforces its own retry lock).
+            if (s.phase !== "playing") {
+                // ready -> start, gameover -> retry (tap enforces its own retry lock).
                 if (now - lastTap > 700) {
-                    s.onTap();
+                    m.tap();
                     lastTap = now;
                 }
                 return;
             }
             const falling = s.ball.body.velocity.y > 0;
-            if (falling && s.ball.y > s.scale.height * SK.line && now - lastTap > SK.cd) {
-                s.onTap();
+            if (falling && s.ball.y > s.scene.scale.height * SK.line && now - lastTap > SK.cd) {
+                m.tap();
                 lastTap = now;
             }
         }, 25);

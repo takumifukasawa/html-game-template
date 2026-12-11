@@ -16,7 +16,7 @@
  *   CAP_BITRATE    VP9 bitrate (40 Mbps)
  *   CAP_MODE       "auto" (autopilot) | "manual" (you play the window by hand)
  *   CAP_SKILL      autopilot skill passed to the game hooks ("pro" | "normal" | "noob")
- *   CAP_GLOBAL     dev global holding the Phaser.Game ("__game", see PhaserApp.devGlobalName)
+ *   CAP_GLOBAL     dev global holding the Phaser.Game ("__game", see devGlobalName in core/phaser/phaserApp.ts)
  *   CAP_AUTOPILOT  path to the game hooks (tools/capture/autopilot.cjs)
  *
  * How it works:

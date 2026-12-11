@@ -1,5 +1,5 @@
-import {App} from "@/src/scripts/app/App.ts";
-import {FingerTapIndicator} from "@/src/scripts/utilities/FingerTapIndicator.ts";
+import {createApp, setAppSize} from "@/src/scripts/app/App.ts";
+import {startFingerTapIndicator} from "@/src/scripts/utilities/fingerTapIndicator.ts";
 import {isDev} from "@/src/scripts/utilities/environments.ts";
 
 const wrapperElement = document.getElementById("wrapper")!;
@@ -9,24 +9,20 @@ wrapperElement.appendChild(canvasElement);
 // Capped at 1.5, and never above the device's own ratio (a 1x screen does not draw 1.5x).
 const ratio = Math.min(1.5, window.devicePixelRatio || 1);
 
-const app = new App({canvas: canvasElement, ratio});
+const app = createApp({canvas: canvasElement, ratio});
 
-// 開発環境でのみフィンガータップインジケーターを初期化
+// 開発環境でのみフィンガータップインジケーターを初期化（カーソルの制御もこの中で行う）
 if (isDev) {
-    new FingerTapIndicator();
-    // カーソルの制御はFingerTapIndicator内で管理
+    startFingerTapIndicator();
 }
 
-const update = (_time: number) => {
-};
+const update = (_time: number) => {};
 
 const getCurrentRealTime = () => performance.now() / 1000;
 
 const setSize = () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    app.setSize(width, height);
-}
+    setAppSize(app, window.innerWidth, window.innerHeight);
+};
 
 const tick = () => {
     const time = getCurrentRealTime();

@@ -1,5 +1,5 @@
 // ゲーム設定ファイル
-import type {PhysicsParameters} from "@/src/scripts/utilities/babylon/PhysicsConfig.ts";
+import type {PhysicsParameters} from "@/src/scripts/utilities/babylon/physicsConfig.ts";
 
 // 調整可能なゲーム設定
 export const RagdollPlaygroundConfig = {

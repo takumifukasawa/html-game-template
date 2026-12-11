@@ -67,7 +67,7 @@ AI コーディングエージェント（Claude Code, Codex など）向けの�
 - /src/assets 以下に静的ファイルを配置
     - ただし、fetch など動的取得する場合は /public
 - アプリケーションのルートファイルは /src/scripts/app/App.ts
-    - class 想定。main.ts で new して使う
+    - `createApp(args)` と `setAppSize(app, width, height)` を export する。main.ts がこの 2 つを呼ぶ
 - /src/scripts/core … テンプレート共通実装（エージェント編集可。ゲーム固有の名前・値・色は入れない）
 - /src/scripts/core/<engine> … エンジン別の共通実装（phaser / three / babylon）。選択中のエンジン分だけ typecheck される
 - /src/scripts/app … ゲーム本体（エージェント編集可）
@@ -78,6 +78,20 @@ AI コーディングエージェント（Claude Code, Codex など）向けの�
     - /src/scripts/utilities/*.*
     - /AGENTS.md（このファイル）
     - /tsconfig.engine.json（npm run engine が生成する）
+
+### コードガイドライン
+
+- class を使わず関数で書く。目的は tree-shaking を効かせること
+    - class はメソッド単位で bundle から落とせない。使わないメソッドも class ごと残る
+    - 機能は named export の関数単位に分ける。使われない関数だけが bundle から落ちる
+    - 状態はクロージャか、プレーンなオブジェクト（type で形を定義）とそれを引数に取る関数で持つ
+    - 関数をまとめたオブジェクト（`export const Foo = {a, b}`）や default export のオブジェクトにしない。中身が丸ごと残る
+    - モジュールのトップレベルに副作用（DOM 操作、グローバルへの登録、インスタンス生成）を書かない
+    - 例: `type ThreeApp = {...}` と `createThreeApp(options)` / `setThreeAppSize(app, w, h)`（/src/scripts/core/three/threeApp.ts）
+- 例外はエンジンや外部ライブラリが継承を必須とする場合だけ。Phaser の Scene は継承せず、scene の設定オブジェクト（`{key, create, update}`）で書く
+- エンジン（Phaser / Three.js / Babylon.js）の class を `new` して使うのは構わない。対象は自分で書くコード
+- ファイル名は camelCase（`timeSkipper.ts`）。ただし App.ts と、PascalCase の設定オブジェクトを export するファイル（`GameConfig.ts`, `DemoProfile.ts` など）は export 名に合わせる
+    - macOS は大文字小文字を区別しないので、大文字小文字だけのリネームは `git mv Foo.ts foo.ts.tmp && git mv foo.ts.tmp foo.ts` の 2 段階で行う
 
 ### テンプレート運用
 
