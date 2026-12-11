@@ -93,8 +93,14 @@ export class App {
         }
         const p = GameConfig.physics;
         const side = () => (Math.random() - 0.5) * 2;
-        this.boxBody.applyImpulse({x: side() * p.tapImpulseSide, y: p.tapImpulseUp, z: side() * p.tapImpulseSide}, true);
-        this.boxBody.applyTorqueImpulse({x: side() * p.tapTorque, y: side() * p.tapTorque, z: side() * p.tapTorque}, true);
+        this.boxBody.applyImpulse(
+            {x: side() * p.tapImpulseSide, y: p.tapImpulseUp, z: side() * p.tapImpulseSide},
+            true,
+        );
+        this.boxBody.applyTorqueImpulse(
+            {x: side() * p.tapTorque, y: side() * p.tapTorque, z: side() * p.tapTorque},
+            true,
+        );
     }
 
     private async initPhysics(): Promise<void> {
@@ -112,7 +118,10 @@ export class App {
 
         const half = cfg.box.size / 2;
         const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, cfg.box.spawnHeight, 0));
-        world.createCollider(RAPIER.ColliderDesc.cuboid(half, half, half).setRestitution(cfg.physics.restitution), body);
+        world.createCollider(
+            RAPIER.ColliderDesc.cuboid(half, half, half).setRestitution(cfg.physics.restitution),
+            body,
+        );
 
         this.world = world;
         this.boxBody = body;

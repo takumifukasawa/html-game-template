@@ -66,7 +66,9 @@ export function tuningPlugin(options: TuningPluginOptions): Plugin {
                     } catch (error) {
                         res.statusCode = 400;
                         res.setHeader("Content-Type", "application/json");
-                        res.end(JSON.stringify({ok: false, error: String(error instanceof Error ? error.message : error)}));
+                        res.end(
+                            JSON.stringify({ok: false, error: String(error instanceof Error ? error.message : error)}),
+                        );
                     }
                 });
             });

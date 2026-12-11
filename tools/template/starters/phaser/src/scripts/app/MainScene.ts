@@ -90,10 +90,7 @@ export class MainScene extends Phaser.Scene {
                 this.startedAt = this.time.now;
                 this.hintText.setVisible(false);
                 this.ball.setStatic(false);
-                this.ball.setVelocity(
-                    GameConfig.physics.horizontalSpeed * s,
-                    -GameConfig.physics.jumpVelocity * s,
-                );
+                this.ball.setVelocity(GameConfig.physics.horizontalSpeed * s, -GameConfig.physics.jumpVelocity * s);
                 break;
             case "playing":
                 // Overwrite vy only; vx keeps the wall-to-wall bounce going.
@@ -173,9 +170,7 @@ export class MainScene extends Phaser.Scene {
             .text(width / 2, 20 * s, `BEST ${this.best}`, style(28, GameConfig.colors.hint))
             .setOrigin(0.5, 0)
             .setVisible(GameConfig.ui.showBest);
-        this.scoreText = this.add
-            .text(width / 2, 60 * s, "0", style(72, GameConfig.colors.text))
-            .setOrigin(0.5, 0);
+        this.scoreText = this.add.text(width / 2, 60 * s, "0", style(72, GameConfig.colors.text)).setOrigin(0.5, 0);
         this.hintText = this.add
             .text(width / 2, height * 0.78, "TAP TO START", style(40, GameConfig.colors.hint))
             .setOrigin(0.5);

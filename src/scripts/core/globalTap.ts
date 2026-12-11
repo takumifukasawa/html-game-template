@@ -6,10 +6,7 @@
  *
  * Returns a function that removes the listener (call it on scene shutdown).
  */
-export function listenTapOutsideCanvas(
-    canvas: HTMLCanvasElement,
-    handler: (event: PointerEvent) => void,
-): () => void {
+export function listenTapOutsideCanvas(canvas: HTMLCanvasElement, handler: (event: PointerEvent) => void): () => void {
     const onPointerDown = (event: PointerEvent) => {
         if (event.target === canvas) {
             return;

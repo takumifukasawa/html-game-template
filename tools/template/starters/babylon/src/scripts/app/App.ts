@@ -121,7 +121,12 @@ export class App {
         const havok = await HavokPhysics({locateFile: () => havokWasmUrl});
         this.scene.enablePhysics(new Vector3(0, -cfg.physics.gravity, 0), new HavokPlugin(true, havok));
 
-        new PhysicsAggregate(this.floor, PhysicsShapeType.BOX, {mass: 0, restitution: cfg.physics.restitution}, this.scene);
+        new PhysicsAggregate(
+            this.floor,
+            PhysicsShapeType.BOX,
+            {mass: 0, restitution: cfg.physics.restitution},
+            this.scene,
+        );
         this.boxBody = new PhysicsAggregate(
             this.box,
             PhysicsShapeType.BOX,

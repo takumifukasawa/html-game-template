@@ -8,15 +8,15 @@
  * App sets (window.__game) and its public members.
  */
 module.exports = {
-  // True once physics is initialised.
-  isReady: () => !!(window.__game && window.__game.ready),
+    // True once physics is initialised.
+    isReady: () => !!(window.__game && window.__game.ready),
 
-  // Drive the sample: tap on a fixed cadence. skill only changes the cadence.
-  start: ({ skill }) => {
-    const cd = ({ pro: 450, normal: 700, noob: 1100 })[skill] || 700;
-    window.__ap = setInterval(() => {
-      const g = window.__game;
-      if (g && g.ready) g.onTap();
-    }, cd);
-  },
+    // Drive the sample: tap on a fixed cadence. skill only changes the cadence.
+    start: ({skill}) => {
+        const cd = {pro: 450, normal: 700, noob: 1100}[skill] || 700;
+        window.__ap = setInterval(() => {
+            const g = window.__game;
+            if (g && g.ready) g.onTap();
+        }, cd);
+    },
 };

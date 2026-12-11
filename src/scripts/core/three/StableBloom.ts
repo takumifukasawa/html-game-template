@@ -37,11 +37,13 @@ export class StableBloom {
     temporalMix = 0.65;
     private readonly bloom: UnrealBloomPass;
     private readonly history = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, depthBuffer: false});
-    private readonly copy = new FullScreenQuad(new THREE.ShaderMaterial({
-        uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms),
-        vertexShader: CopyShader.vertexShader,
-        fragmentShader: CopyShader.fragmentShader,
-    }));
+    private readonly copy = new FullScreenQuad(
+        new THREE.ShaderMaterial({
+            uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms),
+            vertexShader: CopyShader.vertexShader,
+            fragmentShader: CopyShader.fragmentShader,
+        }),
+    );
     private last = 0;
 
     constructor(bloom: UnrealBloomPass) {
@@ -89,9 +91,15 @@ void main() {
             console.warn("StableBloom: UnrealBloomPass composite shader changed; temporal smoothing is off.");
         }
         c.fragmentShader = c.fragmentShader
-            .replace(declare, `${declare}\nuniform sampler2D tBloomHistory;\nuniform float uHistoryMix;\nvec4 finite4(vec4 c) { return any(isnan(c)) || any(isinf(c)) ? vec4(0.0) : clamp(c, 0.0, 1000.0); }`)
+            .replace(
+                declare,
+                `${declare}\nuniform sampler2D tBloomHistory;\nuniform float uHistoryMix;\nvec4 finite4(vec4 c) { return any(isnan(c)) || any(isinf(c)) ? vec4(0.0) : clamp(c, 0.0, 1000.0); }`,
+            )
             // Both sides finite: a NaN that got into the history would otherwise stay forever.
-            .replace(output, "vec4 cur = finite4( vec4( bloom, bloomAlpha ) );\ngl_FragColor = mix( cur, finite4( texture2D( tBloomHistory, vUv ) ), uHistoryMix );");
+            .replace(
+                output,
+                "vec4 cur = finite4( vec4( bloom, bloomAlpha ) );\ngl_FragColor = mix( cur, finite4( texture2D( tBloomHistory, vUv ) ), uHistoryMix );",
+            );
         c.needsUpdate = true;
     }
 
