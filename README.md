@@ -25,6 +25,8 @@ npm run dev                # http://localhost:5173/
 | `npm run preview` | `dist/` を vite で配信して確認（http://localhost:4173/ ） |
 | `npm run serve` | `dist/` を python の http.server で配信（http://localhost:9000/ ） |
 | `npm run typecheck` | `tsc --noEmit`。選択中のエンジンのコードだけを見る（`tsconfig.engine.json`） |
+| `npm run format` | Prettier で整形（`.prettierrc.json`）。編集禁止ファイルと Markdown は `.prettierignore` で対象外 |
+| `npm run format:check` | 整形が必要なファイルを表示するだけ（書き換えない） |
 
 ### エンジン
 
